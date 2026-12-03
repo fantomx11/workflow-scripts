@@ -8,6 +8,8 @@ const rootDir = process.cwd();
 const distDir = path.resolve(rootDir, 'dist');
 const srcDir = path.resolve(rootDir, 'src');
 
+const env = process.env.BUILD_ENV || 'production';
+
 if (fs.existsSync(distDir)) {
   fs.rmSync(distDir, { recursive: true, force: true });
 }
