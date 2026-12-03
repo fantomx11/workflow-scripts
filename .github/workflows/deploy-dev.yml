@@ -1,68 +1,36 @@
-name: Deploy Dev
+name: Deploy Dev to Subfolder
+
 on:
   push:
     branches: [dev]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write      
-  id-token: write   
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: false
+  contents: write
 
 jobs:
-  deploy:
+  deploy-dev:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Main (Production Base)
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: main_code
-
       - name: Checkout Dev Branch
         uses: actions/checkout@v4
-        with:
-          ref: dev
-          path: dev_code
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Build Environments into Staging
+      - name: Install Dependencies and Build Dev Bundle
         run: |
-          mkdir -p staging/dev
-
-          # 1. Populate production root (auto-detects legacy vs Vite)
-          cd main_code
-          if [ -f package.json ]; then
-            echo "Building Vite production base..."
-            npm ci
-            node build.mjs
-            cp -r dist/* ../staging/
-          else
-            echo "Copying legacy production base..."
-            cp -r * ../staging/
-          fi
-          cd ..
-
-          # 2. Build Dev bundle into /dev
-          cd dev_code
           npm ci
           node build.mjs
-          cp -r dist/* ../staging/dev/
-          cd ..
 
-      - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Push Dev Build to gh-pages /dev folder
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: './staging'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          destination_dir: dev
+          keep_files: true
+          commit_message: "Auto-build dev branch into /dev [skip ci]"
