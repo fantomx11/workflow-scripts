@@ -21,6 +21,8 @@ jobs:
           node-version: 20
 
       - name: Install Dependencies and Build
+        env:
+          BUILD_ENV: production      
         run: |
           npm ci
           node build.mjs

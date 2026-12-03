@@ -124,4 +124,17 @@ for (const [name, schema] of Object.entries(buildFiles)) {
   await schema.builder(name, schema);
 }
 
+const scriptBaseUrl = env === 'development'
+  ? 'https://fantomx11.github.io/workflow-scripts/dev/'
+  : 'https://fantomx11.github.io/workflow-scripts/';
+
+// After building index.html, replace the placeholder with the correct environment URL
+const indexPath = path.join(distDir, 'index.html');
+if (fs.existsSync(indexPath)) {
+  let html = fs.readFileSync(indexPath, 'utf8');
+  html = html.replace(/__SCRIPT_BASE__/g, scriptBaseUrl);
+  fs.writeFileSync(indexPath, html, 'utf8');
+  console.log(`Injected script base URL (${scriptBaseUrl}) into index.html`);
+}
+
 console.log('Build completed successfully. Output ready in ./dist');

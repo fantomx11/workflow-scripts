@@ -21,6 +21,8 @@ jobs:
           node-version: 20
 
       - name: Install Dependencies and Build Dev Bundle
+        env:
+          BUILD_ENV: development      
         run: |
           npm ci
           node build.mjs
