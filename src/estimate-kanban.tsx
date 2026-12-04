@@ -17,6 +17,8 @@ import { KanbanBoard } from './components/KanbanBoard';
 import { Modal } from './components/Modal';
 import { Sidebar } from './components/Sidebar';
 import { SyncIndicator } from './components/SyncIndicator';
+import { TriggerNotificationBell } from './components/TriggerNotificationBell';
+import { TriggerEditorModal } from './components/TriggerEditorModal';
 
 // Maintain the window.App registry for external console/modal access
 const App = ((window as any).App = (window as any).App || {});
