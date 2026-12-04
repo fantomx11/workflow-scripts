@@ -28,6 +28,46 @@ const CONFIG = {
   },
 };
 
+const AVAILABLE_ESTIMATE_FIELDS = [
+  // Job & Core Metadata
+  'jobNumber',
+  'customer',
+  'estimator',
+  'supervisor',
+  'division',
+  'type',
+  'description',
+  'jobStatus',
+  
+  // Computed / Metrics
+  'aging',
+  'jobCompleted',
+  'origEstimate',
+  'deductible',
+  
+  // Date Fields (including merged store/override fields)
+  'received',
+  'inspected',
+  'sent',
+  'reviewed',
+  'approved',
+  'workAuth',
+  'lastFollowUp',
+  'lastContact',
+  'invoiced',
+  
+  // Boolean Status flags
+  'isBlocked',
+  'isReviewRequired',
+  'isWarranty',
+  'isInspected',
+  'isSent',
+  'isReviewed',
+  'isApproved',
+  'isProcessed',
+  'isInvoiced'
+];
+
 const scraper = (App.scraper = App.scraper || new Scraper({
   rowMapper: {
     'Job Number': cell => ({ jobNumber: cell.textContent?.trim() || '', url: cell.querySelector('a')?.href }),
@@ -85,6 +125,19 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
 
   const allDivisions = [...new Set(estimates.map(e => e.division || ''))].filter(Boolean).sort();
   const [selectedDivs, setSelectedDivs] = useState<string[]>(allDivisions);
+
+  const [triggers, setTriggers] = useState<CustomTrigger[]>(() => {
+    const saved = localStorage.getItem('kanban_custom_triggers_v1');
+    return saved ? JSON.parse(saved) : []; // Default to no triggers
+  });
+
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+
+  const handleSaveTriggers = (newTriggers: CustomTrigger[]) => {
+    setTriggers(newTriggers);
+    localStorage.setItem('kanban_custom_triggers_v1', JSON.stringify(newTriggers));
+    setIsEditorOpen(false);
+  };
 
   useEffect(() => {
     App.openModal = (id: string | null = null) => {
@@ -214,6 +267,21 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
             <button class="add-btn" onClick={() => App.openModal()}>
               + ADD SUPP/CO
             </button>
+            <TriggerNotificationBell 
+              estimates={estimates} 
+              triggers={triggers} 
+              onOpenJob={(est) => openModal(est)} 
+              onOpenEditor={() => setIsEditorOpen(true)} 
+            />
+
+            {isEditorOpen && (
+              <TriggerEditorModal 
+                triggers={triggers} 
+                onSave={handleSaveTriggers} 
+                onClose={() => setIsEditorOpen(false)} 
+                availableFields={AVAILABLE_ESTIMATE_FIELDS} 
+              />
+            )}           
           </div>
         </div>
         <div class="main-content">
