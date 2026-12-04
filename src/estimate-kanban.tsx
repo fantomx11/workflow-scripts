@@ -272,6 +272,8 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
             <TriggerNotificationBell 
               estimates={estimates} 
               triggers={triggers} 
+              activeEstimator={activeTab}
+              selectedDivs={selectedDivs}
               onOpenJob={(est) => openModal(est)} 
               onOpenEditor={() => setIsEditorOpen(true)} 
             />
