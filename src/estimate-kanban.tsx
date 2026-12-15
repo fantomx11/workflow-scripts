@@ -177,7 +177,6 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
 
     if (!lastSeen) {
       localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
-      return;
     }
 
     if (lastSeen !== APP_VERSION) {
