@@ -33,15 +33,6 @@ export const TriggerNotificationBell = ({
     );
   };
 
-  // Unique triggers present among triggered estimates
-  const availableFilterTriggers = Array.from(
-    new Map(
-      triggeredEstimates
-        .flatMap(item => item.activeTriggers)
-        .map(t => [t.id, t])
-    ).values()
-  );
-
   // None selected => show all; otherwise show estimates matching ANY selected trigger
   const visibleTriggeredEstimates =
     selectedTriggerIds.length === 0
@@ -72,6 +63,15 @@ export const TriggerNotificationBell = ({
     est,
     activeTriggers: getActiveTriggersForEstimate(est, triggers)
   })).filter(item => item.activeTriggers.length > 0);
+
+  // Unique triggers present among triggered estimates
+  const availableFilterTriggers = Array.from(
+    new Map(
+      triggeredEstimates
+        .flatMap(item => item.activeTriggers)
+        .map(t => [t.id, t])
+    ).values()
+  );
 
   const totalActiveCount = triggeredEstimates.length;
 
