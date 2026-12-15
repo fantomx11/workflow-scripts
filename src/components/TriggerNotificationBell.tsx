@@ -33,14 +33,6 @@ export const TriggerNotificationBell = ({
     );
   };
 
-  // None selected => show all; otherwise show estimates matching ANY selected trigger
-  const visibleTriggeredEstimates =
-    selectedTriggerIds.length === 0
-      ? triggeredEstimates
-      : triggeredEstimates.filter(item =>
-          item.activeTriggers.some(t => selectedTriggerIds.includes(t.id))
-        );
-
   // 1. Apply the exact same filtering logic as KanbanBoard
   const activeDivisions = selectedDivs || Array.from(
     (document.getElementById('division-filter') as HTMLSelectElement)?.selectedOptions || []
@@ -72,6 +64,14 @@ export const TriggerNotificationBell = ({
         .map(t => [t.id, t])
     ).values()
   );
+
+  // None selected => show all; otherwise show estimates matching ANY selected trigger
+  const visibleTriggeredEstimates =
+    selectedTriggerIds.length === 0
+      ? triggeredEstimates
+      : triggeredEstimates.filter(item =>
+          item.activeTriggers.some(t => selectedTriggerIds.includes(t.id))
+        );
 
   const totalActiveCount = triggeredEstimates.length;
 
