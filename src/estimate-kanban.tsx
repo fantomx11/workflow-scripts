@@ -21,10 +21,10 @@ import { TriggerNotificationBell } from './components/TriggerNotificationBell';
 import { TriggerEditorModal } from './components/TriggerEditorModal';
 
 import { Job } from './classes/Job';
-import type { Estimate } from './classes/Estimate';
 import type { CustomTrigger } from './classes/Trigger';
+import { WhatsNewModal } from './components/WhatsNewModal';
 
-import { APP_VERSION, LAST_SEEN_VERSION_KEY, RELEASE_NOTES} from './modules/enums';
+import { APP_VERSION, LAST_SEEN_VERSION_KEY, RELEASE_NOTES, ReleaseNote} from './modules/enums';
 
 const EXTRA_TRIGGER_FIELDS = [  // Job & Core Metadata
   'phase',
@@ -175,18 +175,18 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
   useEffect(() => {
     const lastSeen = localStorage.getItem(LAST_SEEN_VERSION_KEY);
 
-    if (!lastSeen) {
-      localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
-    }
-
     if (lastSeen !== APP_VERSION) {
       const latestNote = RELEASE_NOTES.find((n) => n.version === APP_VERSION);
       if (latestNote && latestNote.highlights.length > 0) {
         setWhatsNewNotes([latestNote]);
       }
-      localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     }
-  }, []);  
+  }, []);
+  
+  const handleDismissWhatsNew = () => {
+    localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+    setWhatsNewNotes([]);
+  };
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
