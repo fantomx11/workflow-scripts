@@ -116,14 +116,6 @@ export const TriggerEditorModal = ({ triggers, onSave, onClose, availableFields 
     } else {
       return (
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', margin: '6px 0', background: 'white', padding: '6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-          <select 
-            value={node.field}
-            onChange={(e) => { node.field = (e.target as HTMLSelectElement).value; setEditableTriggers([...editableTriggers]); }}
-            style={{ padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
-          >
-            {availableFields.map(f => <option key={f} value={f}>{f}</option>)}
-          </select>
-
           <input
             style={{ padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
             type="text"
