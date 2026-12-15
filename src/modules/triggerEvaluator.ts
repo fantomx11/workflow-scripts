@@ -28,6 +28,8 @@ function parseDateValue(val: string): Date | null {
 }
 
 function evaluateCondition(est: Estimate, cond: FilterCondition): boolean {
+  if(est.deleted) return false;
+  
   // Retrieve property dynamically from estimate instance
   let rawVal: any;
   if (cond.field === 'phase') {
