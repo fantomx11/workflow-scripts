@@ -24,6 +24,8 @@ import { Job } from './classes/Job';
 import type { Estimate } from './classes/Estimate';
 import type { CustomTrigger } from './classes/Trigger';
 
+import { APP_VERSION, LAST_SEEN_VERSION_KEY, RELEASE_NOTES} from './modules/enums';
+
 const EXTRA_TRIGGER_FIELDS = [  // Job & Core Metadata
   'phase',
   
