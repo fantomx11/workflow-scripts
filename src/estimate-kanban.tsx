@@ -168,6 +168,25 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
     return saved ? JSON.parse(saved) : []; // Default to no triggers
   });
 
+  const [whatsNewNotes, setWhatsNewNotes] = useState<ReleaseNote[]>([]);
+
+  useEffect(() => {
+    const lastSeen = localStorage.getItem(LAST_SEEN_VERSION_KEY);
+
+    if (!lastSeen) {
+      localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+      return;
+    }
+
+    if (lastSeen !== APP_VERSION) {
+      const latestNote = RELEASE_NOTES.find((n) => n.version === APP_VERSION);
+      if (latestNote && latestNote.highlights.length > 0) {
+        setWhatsNewNotes([latestNote]);
+      }
+      localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+    }
+  }, []);  
+
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   const handleSaveTriggers = (newTriggers: CustomTrigger[]) => {
@@ -345,6 +364,13 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
           onClose={() => setEditingId(null)}
           onSave={handleSave}
           onDelete={handleDelete}
+        />
+      )}
+
+      {whatsNewNotes.length > 0 && (
+        <WhatsNewModal
+          notes={whatsNewNotes}
+          onClose={handleDismissWhatsNew}
         />
       )}
     </div>
