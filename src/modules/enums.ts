@@ -1,5 +1,25 @@
 import { getDaysSince } from './lib';
 
+export const APP_VERSION = '1.4.0';
+export const LAST_SEEN_VERSION_KEY = 'workflow_scripts_kanban_last_seen_version_v1';
+
+export interface ReleaseNote {
+  version: string;
+  title?: string;
+  highlights: string[];
+}
+
+export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: '1.4.0',
+    title: 'What’s New in 1.4.0',
+    highlights: [
+      'Added the ability to add user customizable notifications. See Sam if you want to get a set of them.'
+    ],
+  },
+  // Earlier versions stay here if you want to show everything since the user's last seen version
+];
+
 export interface KanbanPhaseDefinition {
   column: string;
   kanbanDisplay: boolean;

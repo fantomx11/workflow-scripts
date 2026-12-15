@@ -87,7 +87,7 @@ async function init() {
   const rawRows = await jobScraper.scrape();
 
   if (rawRows && rawRows.length > 0) {
-    const jobs: ProcessedJob[] = rawRows.map((row) => processScrapedRow(row));
+    const jobs: ProcessedJob[] = rawRows.map((row) => processScrapedRow(row)).sort((a, b) => a.customer.localeCompare(b.customer));
 
     // Clear host DOM completely to eliminate NextGear/Dash layout and styles
     document.body.innerHTML = '';

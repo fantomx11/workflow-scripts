@@ -20,6 +20,7 @@ export class Job {
   url: string;
   xactId?: string;
   supervisor: string;
+  [key: string]: any;
 
   constructor(data: JobData) {
     this.jobNumber = data.jobNumber;
@@ -30,25 +31,52 @@ export class Job {
     this.xactId = data.xactId;
     this.supervisor = data.supervisor || "";
 
-    // Register this instance
+    const knownKeys = new Set([
+      "jobNumber",
+      "customer",
+      "estimator",
+      "division",
+      "url",
+      "xactId",
+      "supervisor",
+    ]);
+
+    for (const [key, value] of Object.entries(data)) {
+      if (!knownKeys.has(key) && value !== undefined) {
+        this[key] = value;
+      }
+    }
+
     Job.instances.set(this.jobNumber, this);
   }
 
-  /**
-   * Finds an existing job or creates a new one
-   */
   static getOrCreate(data: JobData, overwrite?: boolean): Job {
     let job = Job.instances.get(data.jobNumber);
 
     if (!job || overwrite) {
       job = new Job(data);
     } else {
-      // Fill in missing values if the new data provides them
       if ((!job.url || job.url === "#") && data.url) {
         job.url = data.url;
       }
       if (!job.xactId && data.xactId) {
         job.xactId = data.xactId;
+      }
+
+      const knownKeys = new Set([
+        "jobNumber",
+        "customer",
+        "estimator",
+        "division",
+        "url",
+        "xactId",
+        "supervisor",
+      ]);
+
+      for (const [key, value] of Object.entries(data)) {
+        if (!knownKeys.has(key) && value !== undefined && job[key] === undefined) {
+          job[key] = value;
+        }
       }
     }
     return job;

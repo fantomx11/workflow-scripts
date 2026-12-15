@@ -17,6 +17,85 @@ import { KanbanBoard } from './components/KanbanBoard';
 import { Modal } from './components/Modal';
 import { Sidebar } from './components/Sidebar';
 import { SyncIndicator } from './components/SyncIndicator';
+import { TriggerNotificationBell } from './components/TriggerNotificationBell';
+import { TriggerEditorModal } from './components/TriggerEditorModal';
+
+import { Job } from './classes/Job';
+import type { CustomTrigger } from './classes/Trigger';
+import { WhatsNewModal } from './components/WhatsNewModal';
+
+import { APP_VERSION, LAST_SEEN_VERSION_KEY, RELEASE_NOTES, ReleaseNote} from './modules/enums';
+
+const EXTRA_TRIGGER_FIELDS = [  // Job & Core Metadata
+  'phase',
+  
+  'jobNumber',
+  'customer',
+  'estimator',
+  'supervisor',
+  'division',
+  'type',
+  'description',
+  'jobStatus',
+  
+  // Computed / Metrics
+  'aging',
+  'jobCompleted',
+  'origEstimate',
+  'deductible',
+  
+  // Date Fields (including merged store/override fields)
+  'received',
+  'inspected',
+  'sent',
+  'reviewed',
+  'approved',
+  'workAuth',
+  'lastFollowUp',
+  'lastContact',
+  'invoiced',
+  
+  // Boolean Status flags
+  'isBlocked',
+  'isReviewRequired',
+  'isWarranty',
+  'isInspected',
+  'isSent',
+  'isReviewed',
+  'isApproved',
+  'isProcessed',
+  'isInvoiced'
+];
+
+function buildTriggerFieldOptions(
+  baseFields: string[],
+  jobs: Job[],
+  estimates: Estimate[]
+): string[] {
+  const discovered = new Set<string>([
+    ...baseFields
+  ]);
+
+  // 1. All job-level keys across registered Job instances
+  for (const job of jobs) {
+    for (const key of Object.keys(job)) {
+      if (!key.startsWith('_')) {
+        discovered.add(key);
+      }
+    }
+  }
+
+  // 2. All estimate-level keys (and linked job keys as a fallback)
+  for (const est of estimates) {
+    for (const key of Object.keys(est)) {
+      if (!key.startsWith('_') && key !== 'customFields') {
+        discovered.add(key);
+      }
+    }
+  }
+
+  return Array.from(discovered).sort((a, b) => a.localeCompare(b));
+}
 
 // Maintain the window.App registry for external console/modal access
 const App = ((window as any).App = (window as any).App || {});
@@ -85,6 +164,37 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
 
   const allDivisions = [...new Set(estimates.map(e => e.division || ''))].filter(Boolean).sort();
   const [selectedDivs, setSelectedDivs] = useState<string[]>(allDivisions);
+
+  const [triggers, setTriggers] = useState<CustomTrigger[]>(() => {
+    const saved = localStorage.getItem('kanban_custom_triggers_v1');
+    return saved ? JSON.parse(saved) : []; // Default to no triggers
+  });
+
+  const [whatsNewNotes, setWhatsNewNotes] = useState<ReleaseNote[]>([]);
+
+  useEffect(() => {
+    const lastSeen = localStorage.getItem(LAST_SEEN_VERSION_KEY);
+
+    if (lastSeen !== APP_VERSION) {
+      const latestNote = RELEASE_NOTES.find((n) => n.version === APP_VERSION);
+      if (latestNote && latestNote.highlights.length > 0) {
+        setWhatsNewNotes([latestNote]);
+      }
+    }
+  }, []);
+  
+  const handleDismissWhatsNew = () => {
+    localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+    setWhatsNewNotes([]);
+  };
+
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+
+  const handleSaveTriggers = (newTriggers: CustomTrigger[]) => {
+    setTriggers(newTriggers);
+    localStorage.setItem('kanban_custom_triggers_v1', JSON.stringify(newTriggers));
+    setIsEditorOpen(false);
+  };
 
   useEffect(() => {
     App.openModal = (id: string | null = null) => {
@@ -214,6 +324,23 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
             <button class="add-btn" onClick={() => App.openModal()}>
               + ADD SUPP/CO
             </button>
+            <TriggerNotificationBell 
+              estimates={estimates} 
+              triggers={triggers} 
+              activeEstimator={activeTab}
+              selectedDivs={selectedDivs}
+              onOpenJob={(est) => App.openModal(est.uniqueId)}
+              onOpenEditor={() => setIsEditorOpen(true)} 
+            />
+
+            {isEditorOpen && (
+              <TriggerEditorModal 
+                triggers={triggers} 
+                onSave={handleSaveTriggers} 
+                onClose={() => setIsEditorOpen(false)} 
+                availableFields={buildTriggerFieldOptions(EXTRA_TRIGGER_FIELDS, Array.from(Job.instances.values()), estimates)}
+              />
+            )}           
           </div>
         </div>
         <div class="main-content">
@@ -238,6 +365,13 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
           onClose={() => setEditingId(null)}
           onSave={handleSave}
           onDelete={handleDelete}
+        />
+      )}
+
+      {whatsNewNotes.length > 0 && (
+        <WhatsNewModal
+          notes={whatsNewNotes}
+          onClose={handleDismissWhatsNew}
         />
       )}
     </div>

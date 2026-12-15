@@ -107,6 +107,7 @@ export const Modal = ({
     <div
       class="modal-overlay"
       onClick={(e) => (e.target as HTMLElement).className === 'modal-overlay' && onClose()}
+      style={{zIndex: 3000}}
     >
       <div class="modal-box" onClick={(e) => e.stopPropagation()}>
         <h3 style={{ marginTop: 0 }}>
