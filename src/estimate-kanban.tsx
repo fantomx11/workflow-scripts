@@ -318,7 +318,7 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
                 triggers={triggers} 
                 onSave={handleSaveTriggers} 
                 onClose={() => setIsEditorOpen(false)} 
-                availableFields={buildTriggerFieldOptions(EXTRA_TRIGGER_FIELDS, Job.jobs, Estimate.estimates)}
+                availableFields={buildTriggerFieldOptions(EXTRA_TRIGGER_FIELDS, Array.from(Job.instances.values()), estimates)}
               />
             )}           
           </div>
