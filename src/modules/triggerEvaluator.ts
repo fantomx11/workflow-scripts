@@ -29,7 +29,7 @@ function parseDateValue(val: string): Date | null {
 
 function evaluateCondition(est: Estimate, cond: FilterCondition): boolean {
   if(est.deleted) return false;
-  
+
   // Retrieve property dynamically from estimate instance
   let rawVal: any;
   if (cond.field === 'phase') {
@@ -38,6 +38,10 @@ function evaluateCondition(est: Estimate, cond: FilterCondition): boolean {
     rawVal = est.aging;
   } else {
     rawVal = (est as Record<string, any>)[cond.field];
+
+    if (rawVal === undefined) {
+      rawVal = est.job?.[cond.field];
+    }
   }
   const targetVal = cond.value;
 

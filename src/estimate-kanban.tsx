@@ -20,18 +20,13 @@ import { SyncIndicator } from './components/SyncIndicator';
 import { TriggerNotificationBell } from './components/TriggerNotificationBell';
 import { TriggerEditorModal } from './components/TriggerEditorModal';
 
-// Maintain the window.App registry for external console/modal access
-const App = ((window as any).App = (window as any).App || {});
+import { Job } from './classes/Job';
+import type { Estimate } from './classes/Estimate';
+import type { CustomTrigger } from './classes/Trigger';
 
-const CONFIG = {
-  KEYS: {
-    MANUAL: 'manual_estimates_v8',
-    OVERRIDE: 'cms_overrides_v1',
-  },
-};
-
-const AVAILABLE_ESTIMATE_FIELDS = [
-  // Job & Core Metadata
+const EXTRA_TRIGGER_FIELDS = [  // Job & Core Metadata
+  'phase',
+  
   'jobNumber',
   'customer',
   'estimator',
@@ -69,6 +64,46 @@ const AVAILABLE_ESTIMATE_FIELDS = [
   'isProcessed',
   'isInvoiced'
 ];
+
+function buildTriggerFieldOptions(
+  baseFields: string[],
+  jobs: Job[],
+  estimates: Estimate[]
+): string[] {
+  const discovered = new Set<string>([
+    ...baseFields
+  ]);
+
+  // 1. All job-level keys across registered Job instances
+  for (const job of jobs) {
+    for (const key of Object.keys(job)) {
+      if (!key.startsWith('_')) {
+        discovered.add(key);
+      }
+    }
+  }
+
+  // 2. All estimate-level keys (and linked job keys as a fallback)
+  for (const est of estimates) {
+    for (const key of Object.keys(est)) {
+      if (!key.startsWith('_') && key !== 'customFields') {
+        discovered.add(key);
+      }
+    }
+  }
+
+  return Array.from(discovered).sort((a, b) => a.localeCompare(b));
+}
+
+// Maintain the window.App registry for external console/modal access
+const App = ((window as any).App = (window as any).App || {});
+
+const CONFIG = {
+  KEYS: {
+    MANUAL: 'manual_estimates_v8',
+    OVERRIDE: 'cms_overrides_v1',
+  },
+};
 
 const scraper = (App.scraper = App.scraper || new Scraper({
   rowMapper: {
@@ -283,7 +318,7 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
                 triggers={triggers} 
                 onSave={handleSaveTriggers} 
                 onClose={() => setIsEditorOpen(false)} 
-                availableFields={AVAILABLE_ESTIMATE_FIELDS}
+                availableFields={buildTriggerFieldOptions(EXTRA_TRIGGER_FIELDS, Job.jobs, Estimate.estimates)}
               />
             )}           
           </div>

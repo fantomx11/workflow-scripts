@@ -123,6 +123,23 @@ export const TriggerEditorModal = ({ triggers, onSave, onClose, availableFields 
           >
             {availableFields.map(f => <option key={f} value={f}>{f}</option>)}
           </select>
+
+          <input
+            style={{ padding: '4px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
+            type="text"
+            list="trigger-available-fields"
+            value={node.field ?? ''}
+            placeholder="Type or pick a field name..."
+            onInput={(e) => {
+              node.field = (e.currentTarget as HTMLInputElement).value;
+              setEditableTriggers([...editableTriggers]);
+            }}
+          />
+          <datalist id="trigger-available-fields">
+            {availableFields.map((field) => (
+              <option key={field} value={field} />
+            ))}
+          </datalist>
           <select 
             value={node.operator}
             onChange={(e) => { node.operator = (e.target as HTMLSelectElement).value as ComparisonOperator; setEditableTriggers([...editableTriggers]); }}
