@@ -130,9 +130,12 @@ export const TriggerNotificationBell = ({
                     <div style={{ position: 'absolute', top: '8px', right: '8px', background: '#3b82f6', color: 'white', borderRadius: '12px', padding: '2px 8px', fontSize: '10px', fontWeight: 'bold' }}>
                       {activeTriggers.length} active {activeTriggers.length === 1 ? 'trigger' : 'triggers'}
                     </div>
-                    <JobCard est={est} onOpen={() => { setIsOpen(false); onOpenJob(est); }} />
+                    <JobCard est={est} onOpen={() => { onOpenJob(est.uniqueId); }} />
                     <div style={{ marginTop: '6px', fontSize: '11px', color: '#475569' }}>
-                      <strong>Triggers matched:</strong> {activeTriggers.map(t => t.name).join(', ')}
+                      <strong>Triggers matched:</strong>
+                      <ul>
+                        {activeTriggers.map(t => <li key={t.id}>{t.name}</li>)}
+                      </ul>
                     </div>
                   </div>
                 ))}

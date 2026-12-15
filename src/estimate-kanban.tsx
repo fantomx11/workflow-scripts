@@ -274,7 +274,7 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
               triggers={triggers} 
               activeEstimator={activeTab}
               selectedDivs={selectedDivs}
-              onOpenJob={(est) => openModal(est)} 
+              onOpenJob={(est) => App.openModal(est.uniqueId)}
               onOpenEditor={() => setIsEditorOpen(true)} 
             />
 
@@ -283,7 +283,7 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
                 triggers={triggers} 
                 onSave={handleSaveTriggers} 
                 onClose={() => setIsEditorOpen(false)} 
-                availableFields={AVAILABLE_ESTIMATE_FIELDS} 
+                availableFields={AVAILABLE_ESTIMATE_FIELDS}
               />
             )}           
           </div>
