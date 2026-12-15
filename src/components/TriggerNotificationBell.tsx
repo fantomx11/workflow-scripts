@@ -23,6 +23,32 @@ export const TriggerNotificationBell = ({
   onOpenEditor,
 }: TriggerNotificationProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedTriggerIds, setSelectedTriggerIds] = useState<string[]>([]);
+
+  const toggleTriggerFilter = (triggerId: string) => {
+    setSelectedTriggerIds(prev =>
+      prev.includes(triggerId)
+        ? prev.filter(id => id !== triggerId)
+        : [...prev, triggerId]
+    );
+  };
+
+  // Unique triggers present among triggered estimates
+  const availableFilterTriggers = Array.from(
+    new Map(
+      triggeredEstimates
+        .flatMap(item => item.activeTriggers)
+        .map(t => [t.id, t])
+    ).values()
+  );
+
+  // None selected => show all; otherwise show estimates matching ANY selected trigger
+  const visibleTriggeredEstimates =
+    selectedTriggerIds.length === 0
+      ? triggeredEstimates
+      : triggeredEstimates.filter(item =>
+          item.activeTriggers.some(t => selectedTriggerIds.includes(t.id))
+        );
 
   // 1. Apply the exact same filtering logic as KanbanBoard
   const activeDivisions = selectedDivs || Array.from(
@@ -115,33 +141,149 @@ export const TriggerNotificationBell = ({
       </div>
 
       {isOpen && (
-        <div class="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 }}>
-          <div class="modal-content" style={{ background: 'white', padding: '24px', borderRadius: '8px', width: '600px', maxHeight: '80vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2>Active Trigger Cards ({totalActiveCount})</h2>
-              <button onClick={() => setIsOpen(false)} style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer' }}>✕</button>
+        <div
+          class="modal-overlay"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 2000,
+          }}
+        >
+          <div
+            class="modal-content"
+            style={{
+              background: 'white',
+              padding: '20px 24px',
+              borderRadius: '8px',
+              width: '600px',
+              maxHeight: '80vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Non-scrolling top section: Title, X button, and filter tags */}
+            <div style={{ flexShrink: 0, borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <h2 style={{ margin: 0 }}>
+                  Active Trigger Cards ({visibleTriggeredEstimates.length}
+                  {selectedTriggerIds.length > 0 ? ` of ${totalActiveCount}` : ''})
+                </h2>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  style={{ border: 'none', background: 'none', fontSize: '18px', cursor: 'pointer' }}
+                  aria-label="Close"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {availableFilterTriggers.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                  {availableFilterTriggers.map(trigger => {
+                    const isSelected = selectedTriggerIds.includes(trigger.id);
+                    return (
+                      <button
+                        key={trigger.id}
+                        type="button"
+                        onClick={() => toggleTriggerFilter(trigger.id)}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '999px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: isSelected ? '1px solid #2563eb' : '1px solid #cbd5e1',
+                          background: isSelected ? '#eff6ff' : '#f8fafc',
+                          color: isSelected ? '#1d4ed8' : '#334155',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <span>{trigger.name}</span>
+                        {isSelected && <span style={{ fontSize: '10px' }}>✓</span>}
+                      </button>
+                    );
+                  })}
+
+                  {selectedTriggerIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTriggerIds([])}
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '999px',
+                        fontSize: '11px',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#64748b',
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            {triggeredEstimates.length === 0 ? (
-              <p style={{ color: '#64748b', textAlign: 'center', padding: '20px' }}>No estimates in the current view match any active triggers.</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {triggeredEstimates.map(({ est, activeTriggers }) => (
-                  <div key={est.uniqueId} style={{ position: 'relative', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px', background: '#f8fafc' }}>
-                    <div style={{ position: 'absolute', top: '8px', right: '8px', background: '#3b82f6', color: 'white', borderRadius: '12px', padding: '2px 8px', fontSize: '10px', fontWeight: 'bold' }}>
-                      {activeTriggers.length} active {activeTriggers.length === 1 ? 'trigger' : 'triggers'}
+            {/* Scrollable job cards area only */}
+            <div style={{ flex: 1, overflowY: 'auto', paddingRight: '4px' }}>
+              {visibleTriggeredEstimates.length === 0 ? (
+                <p style={{ color: '#64748b', textAlign: 'center', padding: '20px' }}>
+                  No estimates in the current view match the selected triggers.
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {visibleTriggeredEstimates.map(({ est, activeTriggers }) => (
+                    <div
+                      key={est.uniqueId}
+                      style={{
+                        position: 'relative',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '6px',
+                        padding: '8px',
+                        background: '#f8fafc',
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '8px',
+                          right: '8px',
+                          background: '#3b82f6',
+                          color: 'white',
+                          borderRadius: '12px',
+                          padding: '2px 8px',
+                          fontSize: '10px',
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {activeTriggers.length} active {activeTriggers.length === 1 ? 'trigger' : 'triggers'}
+                      </div>
+                      <JobCard est={est} onOpen={() => onOpenJob(est)} />
+                      <div style={{ marginTop: '6px', fontSize: '11px', color: '#475569' }}>
+                        <strong>Triggers matched:</strong>
+                        <ul>
+                          {activeTriggers.map(t => (
+                            <li key={t.id}>{t.name}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                    <JobCard est={est} onOpen={() => { onOpenJob(est.uniqueId); }} />
-                    <div style={{ marginTop: '6px', fontSize: '11px', color: '#475569' }}>
-                      <strong>Triggers matched:</strong>
-                      <ul>
-                        {activeTriggers.map(t => <li key={t.id}>{t.name}</li>)}
-                      </ul>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
