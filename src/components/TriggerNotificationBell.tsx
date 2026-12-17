@@ -218,7 +218,7 @@ const complianceByJob = new Map<string, ComplianceTask[]>();
                 </button>
               </div>
 
-              {availableFilterTriggers.length > 0 && (
+              {availableFilterItems.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
                   {availableFilterItems.map((item) => {
                     const isSelected = selectedTriggerIds.includes(item.id);
