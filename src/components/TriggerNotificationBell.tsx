@@ -301,7 +301,7 @@ const complianceByJob = new Map<string, ComplianceTask[]>();
                           fontWeight: 'bold',
                         }}
                       >
-                        {activeTriggers.length} active {activeTriggers.length === 1 ? 'trigger' : 'triggers'}
+                        {activeItems.length} active {activeItems.length === 1 ? 'trigger' : 'triggers'}
                       </div>
                       <JobCard est={est} onOpen={() => onOpenJob(est)} />
                       <div style={{ marginTop: '6px', fontSize: '11px', color: '#475569' }}>
