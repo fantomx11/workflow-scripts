@@ -4,14 +4,22 @@ import { CustomTrigger } from '../classes/Trigger';
 import { getActiveTriggersForEstimate } from '../modules/triggerEvaluator';
 import { KanbanPhases } from '../modules/enums';
 import { JobCard } from './JobCard';
+import type { ComplianceTask } from '../modules/compliance';
 
 interface TriggerNotificationProps {
   estimates: Estimate[];
   triggers: CustomTrigger[];
+  complianceTasks?: ComplianceTask[] | null;
   activeEstimator: string;
   selectedDivs?: string[];
   onOpenJob: (est: Estimate) => void;
   onOpenEditor: () => void;
+}
+
+interface ActiveItem {
+  id: string;
+  label: string;
+  kind: 'trigger' | 'compliance';
 }
 
 export const TriggerNotificationBell = ({
@@ -50,27 +58,51 @@ export const TriggerNotificationBell = ({
     return estimatorMatch && divisionMatch;
   });
 
-  // 2. Evaluate active triggers only for estimates in the current view
-  const triggeredEstimates = filteredEstimates.map(est => ({
-    est,
-    activeTriggers: getActiveTriggersForEstimate(est, triggers)
-  })).filter(item => item.activeTriggers.length > 0);
 
-  // Unique triggers present among triggered estimates
-  const availableFilterTriggers = Array.from(
+const complianceByJob = new Map<string, ComplianceTask[]>();
+  for (const task of complianceTasks || []) {
+    if (!task.jobNumber) continue;
+    const existing = complianceByJob.get(task.jobNumber) || [];
+    existing.push(task);
+    complianceByJob.set(task.jobNumber, existing);
+  }
+
+  const triggeredEstimates = filteredEstimates
+    .map((est) => {
+      const matchedTriggers: ActiveItem[] = getActiveTriggersForEstimate(est, triggers).map((t) => ({
+        id: `trg:${t.id}`,
+        label: t.name,
+        kind: 'trigger',
+      }));
+
+      const matchedCompliance: ActiveItem[] = (est.jobNumber ? complianceByJob.get(est.jobNumber) || [] : []).map(
+        (task, idx) => ({
+          id: `cmp:${task.actionTitle}`,
+          label: `Compliance: ${task.actionTitle}`,
+          kind: 'compliance',
+        })
+      );
+
+      return {
+        est,
+        activeItems: [...matchedTriggers, ...matchedCompliance],
+      };
+    })
+    .filter((item) => item.activeItems.length > 0);
+
+  const availableFilterItems = Array.from(
     new Map(
       triggeredEstimates
-        .flatMap(item => item.activeTriggers)
-        .map(t => [t.id, t])
+        .flatMap((item) => item.activeItems)
+        .map((item) => [item.id, item])
     ).values()
   );
 
-  // None selected => show all; otherwise show estimates matching ANY selected trigger
   const visibleTriggeredEstimates =
     selectedTriggerIds.length === 0
       ? triggeredEstimates
-      : triggeredEstimates.filter(item =>
-          item.activeTriggers.some(t => selectedTriggerIds.includes(t.id))
+      : triggeredEstimates.filter((item) =>
+          item.activeItems.some((t) => selectedTriggerIds.includes(t.id))
         );
 
   const totalActiveCount = triggeredEstimates.length;
@@ -187,13 +219,13 @@ export const TriggerNotificationBell = ({
 
               {availableFilterTriggers.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-                  {availableFilterTriggers.map(trigger => {
-                    const isSelected = selectedTriggerIds.includes(trigger.id);
+                  {availableFilterItems.map((item) => {
+                    const isSelected = selectedTriggerIds.includes(item.id);
                     return (
                       <button
-                        key={trigger.id}
+                        key={item.id}
                         type="button"
-                        onClick={() => toggleTriggerFilter(trigger.id)}
+                        onClick={() => toggleTriggerFilter(item.id)}
                         style={{
                           padding: '4px 10px',
                           borderRadius: '999px',
@@ -208,7 +240,7 @@ export const TriggerNotificationBell = ({
                           gap: '4px',
                         }}
                       >
-                        <span>{trigger.name}</span>
+                        <span>{item.label}</span>
                         {isSelected && <span style={{ fontSize: '10px' }}>✓</span>}
                       </button>
                     );
@@ -274,8 +306,8 @@ export const TriggerNotificationBell = ({
                       <div style={{ marginTop: '6px', fontSize: '11px', color: '#475569' }}>
                         <strong>Triggers matched:</strong>
                         <ul>
-                          {activeTriggers.map(t => (
-                            <li key={t.id}>{t.name}</li>
+                          {activeItems.map((item, i) => (
+                            <li key={`${item.id}-${i}`}>{item.label}</li>
                           ))}
                         </ul>
                       </div>
