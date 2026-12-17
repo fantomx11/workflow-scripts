@@ -277,7 +277,7 @@ const complianceByJob = new Map<string, ComplianceTask[]>();
                 </p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {visibleTriggeredEstimates.map(({ est, activeTriggers }) => (
+                  {visibleTriggeredEstimates.map(({ est, activeItems }) => (
                     <div
                       key={est.uniqueId}
                       style={{
