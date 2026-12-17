@@ -29,6 +29,7 @@ export const TriggerNotificationBell = ({
   selectedDivs,
   onOpenJob,
   onOpenEditor,
+  complianceTasks,
 }: TriggerNotificationProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedTriggerIds, setSelectedTriggerIds] = useState<string[]>([]);
