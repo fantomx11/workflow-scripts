@@ -220,32 +220,59 @@ const complianceByJob = new Map<string, ComplianceTask[]>();
 
               {availableFilterItems.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-                  {availableFilterItems.map((item) => {
-                    const isSelected = selectedTriggerIds.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => toggleTriggerFilter(item.id)}
+                  {availableFilterItems.length > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <label
+                        htmlFor="trigger-modal-filter"
+                        style={{ fontSize: '11px', fontWeight: 600, color: '#475569' }}
+                      >
+                        Filter:
+                      </label>
+                      <select
+                        id="trigger-modal-filter"
+                        value={selectedTriggerIds[0] || ''}
+                        onChange={(e) => {
+                          const val = (e.currentTarget as HTMLSelectElement).value;
+                          setSelectedTriggerIds(val ? [val] : []);
+                        }}
                         style={{
-                          padding: '4px 10px',
-                          borderRadius: '999px',
-                          fontSize: '11px',
-                          fontWeight: 600,
+                          flex: 1,
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          border: '1px solid #cbd5e1',
+                          background: '#f8fafc',
+                          color: '#1e293b',
+                          fontSize: '12px',
                           cursor: 'pointer',
-                          border: isSelected ? '1px solid #2563eb' : '1px solid #cbd5e1',
-                          background: isSelected ? '#eff6ff' : '#f8fafc',
-                          color: isSelected ? '#1d4ed8' : '#334155',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
                         }}
                       >
-                        <span>{item.label}</span>
-                        {isSelected && <span style={{ fontSize: '10px' }}>✓</span>}
-                      </button>
-                    );
-                  })}
+                        <option value="">All active ({totalActiveCount})</option>
+                        {availableFilterItems.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                      {selectedTriggerIds.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTriggerIds([])}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            background: 'transparent',
+                            border: 'none',
+                            color: '#64748b',
+                            textDecoration: 'underline',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   {selectedTriggerIds.length > 0 && (
                     <button
