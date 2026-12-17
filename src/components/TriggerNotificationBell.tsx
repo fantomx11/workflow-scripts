@@ -60,13 +60,24 @@ export const TriggerNotificationBell = ({
   });
 
 
+const normalizedActiveEstimator = (activeEstimator || '').trim().toLowerCase();
+const isEstimatorFiltered = activeEstimator !== 'All' && normalizedActiveEstimator !== '';
+
 const complianceByJob = new Map<string, ComplianceTask[]>();
-  for (const task of complianceTasks || []) {
-    if (!task.jobNumber) continue;
-    const existing = complianceByJob.get(task.jobNumber) || [];
-    existing.push(task);
-    complianceByJob.set(task.jobNumber, existing);
+for (const task of complianceTasks ?? []) {
+  if (!task.jobNumber) continue;
+
+  if (isEstimatorFiltered) {
+    const taskEstimator = (task.estimatorName || '').trim().toLowerCase();
+    if (taskEstimator !== normalizedActiveEstimator) {
+      continue;
+    }
   }
+
+  const existing = complianceByJob.get(task.jobNumber) || [];
+  existing.push(task);
+  complianceByJob.set(task.jobNumber, existing);
+}
 
   const triggeredEstimates = filteredEstimates
     .map((est) => {
