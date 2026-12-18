@@ -327,6 +327,7 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
             <TriggerNotificationBell 
               estimates={estimates} 
               triggers={triggers} 
+              complianceTasks={complianceTasks}
               activeEstimator={activeTab}
               selectedDivs={selectedDivs}
               onOpenJob={(est) => App.openModal(est.uniqueId)}
@@ -348,12 +349,6 @@ export const KanbanApp = ({ initialEstimates }: AppProps) => {
             estimates={estimates}
             activeEstimator={activeTab}
             selectedDivs={selectedDivs}
-          />
-          <Sidebar
-            jobs={estimates}
-            activeEstimator={activeTab}
-            selectedDivs={selectedDivs}
-            complianceTasks={complianceTasks}
           />
         </div>
       </div>

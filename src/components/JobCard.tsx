@@ -63,10 +63,9 @@ export const JobCard = ({ est, onOpen }: JobCardProps) => {
             </a>
           </span>
         )}
-        {est.tasks?.needsContact && <span class="badge badge-urgent">CONTACT DUE</span>}
-        {(est.tasks?.needsWorkAuth || est.tasks?.needsSignedCO) && (
-          <span class="badge badge-auth">NEED AUTH</span>
-        )}
+        {est.type === "CMS" && <span class="badge badge-auth">MAIN</span>}
+        {est.type === "SUPP" && <span class="badge badge-auth">SUPP</span>}
+        {est.type === "CO" && <span class="badge badge-auth">CO</span>}
       </div>
     </div>
   );
