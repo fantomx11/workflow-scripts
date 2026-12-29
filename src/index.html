@@ -159,6 +159,24 @@
         </details>
 
         <details>
+            <summary>Weekly Meeting Report</summary>
+            <div class="content">
+                <div class="instructions">
+                    <p class="description">This script formats the Weekly Meeting Report into a printable format.</p>
+                    <ol>
+                        <li>Navigate to the <strong>Work Orders</strong> section</li>
+                        <li>Make sure you are on the first page</li>
+                        <li>Click the bookmarklet and let the next page load</li>
+                        <li>Repeat until the calendar renders</li>
+                    </ol>
+                </div>
+                <div class="btn-container">
+                    <a class="btn" href="javascript:(function(){var s=document.createElement('script');s.src='__SCRIPT_BASE__weekly-meeting-report.js?t='+Date.now();document.body.appendChild(s);})();">WO to Calendar</a>
+                </div>
+            </div>
+        </details>
+
+        <details>
             <summary>WO to Calendar</summary>
             <div class="content">
                 <div class="instructions">
@@ -195,7 +213,4 @@
         </details>
 
     </div>
-
-
-
 </body></html>

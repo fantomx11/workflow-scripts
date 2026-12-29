@@ -44,7 +44,12 @@ const buildFiles = {
     builder: buildIIFE,
     name: 'RichTextNotes',
     fileName: () => 'rich-text-notes.js',
-  },  
+  },
+  'weekly-meeting-report.ts': {
+    builder: buildIIFE,
+    name: 'WeeklyMeetingReport',
+    fileName: () => 'weekly-meeting-report.js',
+  },
 };
 
 async function buildIIFE(name, schema) {
